@@ -1,0 +1,9 @@
+{
+  "blocs": ["G-System", "Pipsily", "IA & outils", "Annexes"],
+  "mots_cles": {
+    "G-System": ["g-system", "g-systems", "gsystem", "gsytem", "eps"],
+    "Pipsily": ["pipsily", "traducteur"],
+    "IA & outils": ["ia", "api", "omniroute", "omarchi", "llm", "claude", "claudecode", "compétence", "skill", "logiciel"]
+  },
+  "manuel": {}
+}
