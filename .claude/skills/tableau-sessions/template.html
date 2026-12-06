@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mes sessions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500&display=swap">
+<style>
+/* VOICE: salle de contrôle, sobre, lisible d'un coup d'œil
+   IDEA: tableau d'aiguillage, une colonne par bloc, voyants d'état
+   PICTURE: le tableau lui-même
+   COLOUR and TYPE: acier/noir, voyants bleu-vert-orange-rouge ; Inter Tight + Inter
+   LAYOUT: titre + légende, colonnes égales qui s'empilent sur mobile */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--card:light-dark(#fff,#22272b);--ink:light-dark(#111,#f2f4f5);--mut:light-dark(#555c63,#9aa3ab);
+--bleu:#2f6fdb;--vert:#1f9d55;--orange:#f08a00;--rouge:#e8251a;--gris:#8a939b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1400px;margin:auto}
+h1{font:600 clamp(28px,4vw,40px)/1.05 "Inter Tight",sans-serif;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 16px;font-size:14px}
+.leg{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:22px;font-size:14px}
+.leg span,.st{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;align-items:start}
+.col h2{font:600 18px/1.2 "Inter Tight",sans-serif;margin:0 0 10px;display:flex;justify-content:space-between}
+.col h2 small{color:var(--mut);font:500 14px Inter}
+.card{display:block;width:100%;text-align:left;background:var(--card);color:inherit;border:0;border-left:6px solid var(--c);border-radius:8px;padding:12px 14px;margin-bottom:10px;cursor:pointer;font:inherit;box-shadow:0 1px 2px #0002;min-height:44px}
+.card:focus-visible{outline:3px solid var(--bleu);outline-offset:2px}
+.card b{display:block;font-weight:500}.card .st{font-size:13px;color:var(--mut);margin-top:4px}
+.vide{color:var(--mut);font-size:14px}
+dialog{border:0;border-radius:12px;padding:22px;max-width:min(520px,92vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog h3{margin:0 0 8px;font:600 22px/1.15 "Inter Tight",sans-serif}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.acts a,.acts button{min-height:44px;padding:10px 16px;border-radius:8px;font:500 15px Inter;border:0;cursor:pointer;text-decoration:none}
+.acts a{background:var(--bleu);color:#fff}.acts button{background:var(--bg);color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .12s}.card:hover{transform:translateX(3px)}}
+</style></head><body>
+<div class="band">
+<h1>Mes sessions</h1>
+<p class="sub" id="maj"></p>
+<div class="leg">
+<span style="--c:var(--bleu)"><i class="dot"></i>En cours : rien à faire, tu attends</span>
+<span style="--c:var(--vert)"><i class="dot"></i>Terminé</span>
+<span style="--c:var(--orange)"><i class="dot"></i>Te demande quelque chose</span>
+<span style="--c:var(--rouge)"><i class="dot"></i>Erreur</span>
+</div>
+<div class="cols" id="cols"></div>
+<p class="sub">Clic : résumé. Double-clic : ouvrir directement dans Claude.</p>
+</div>
+<dialog id="dlg"><h3 id="dt"></h3><div class="st" id="ds"></div><p id="dr"></p>
+<div class="acts"><a id="dl" target="_blank" rel="noopener">Ouvrir dans Claude</a><button id="dc">Fermer</button></div></dialog>
+<script id="data" type="application/json">__DATA__</script>
+<script>{
+const D=JSON.parse(document.getElementById('data').textContent);
+const E={WORKING:['bleu','En cours'],BLOCKED:['orange','Te demande quelque chose'],REVIEW_READY:['vert','Terminé'],COMPLETED:['vert','Terminé'],FAILED:['rouge','Erreur']};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const et=s=>E[String(s.status_bucket||'').replace('SESSION_STATUS_BUCKET_','')]||['gris','Inconnu'];
+const url=s=>'https://claude.ai/code/'+encodeURIComponent(s.id);
+const quand=t=>t?new Date(t).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'';
+document.getElementById('maj').textContent='Mis à jour le '+quand(D.genere)+' · '+D.sessions.length+' sessions';
+document.getElementById('cols').innerHTML=D.blocs.map(b=>{const L=D.sessions.filter(s=>s.bloc===b);
+return '<section class="col"><h2>'+esc(b)+'<small>'+L.length+'</small></h2>'+(L.length?L.map(s=>{const[c,l]=et(s);
+return '<button class="card" style="--c:var(--'+c+')" data-id="'+esc(s.id)+'"><b>'+esc(s.title)+'</b><span class="st">'+l+' · '+esc(quand(s.updated_at))+'</span></button>'}).join(''):'<p class="vide">Aucune session</p>')+'</section>'}).join('');
+const dlg=document.getElementById('dlg'),get=id=>D.sessions.find(s=>s.id===id);let tm;
+document.getElementById('cols').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;
+if(e.detail>1){clearTimeout(tm);document.getElementById('dl').click();return}
+const s=get(b.dataset.id),[c,l]=et(s);
+document.getElementById('dt').textContent=s.title;document.getElementById('ds').innerHTML='<i class="dot" style="--c:var(--'+c+')"></i>'+l;
+document.getElementById('dr').textContent=s.summary||'Pas de résumé disponible pour cette session.';
+document.getElementById('dl').href=url(s);tm=setTimeout(()=>dlg.showModal(),220)});
+document.getElementById('dc').onclick=()=>dlg.close();
+}</script>
+</body></html>
